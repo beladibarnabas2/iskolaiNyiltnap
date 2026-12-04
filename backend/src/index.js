@@ -7,7 +7,9 @@ dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
 dotenv.config();
 
-const usersRouter = require("./routes/users");
+const authRouter = require("./routes/auth");
+const lessonsRouter = require("./routes/lessons");
+const adminRouter = require("./routes/admin");
 
 const app = express();
 const PROJECT_NAME = process.env.PROJECT_NAME || "fullstack";
@@ -77,14 +79,32 @@ app.get("/api/health", (req, res) => {
 });
 
 // Routes
-app.use("/api/users", usersRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/lessons", lessonsRouter);
+app.use("/api/admin", adminRouter);
 
 // Global Error Handler
 app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+  const databaseErrorCode = err.code || err.cause?.code;
+  if (databaseErrorCode === "ER_DUP_ENTRY") {
+    return res.status(409).json({ error: "Ez az adat már létezik." });
+  }
+  if (
+    databaseErrorCode === "ER_NO_REFERENCED_ROW_2" ||
+    databaseErrorCode === "ER_ROW_IS_REFERENCED_2"
+  ) {
+    return res.status(409).json({
+      error: "A hivatkozott adat nem törölhető, mert egy meghirdetett óra használja.",
+    });
+  }
+  if (err.statusCode) {
+    return res.status(err.statusCode).json({ error: err.message });
+  }
   console.error("[SERVER ERROR]", err);
-  res.status(500).json({
-    error: err.message || "Internal Server Error",
-  });
+  return res.status(500).json({ error: "Váratlan szerverhiba történt." });
 });
 
 app.listen(PORT, () => {

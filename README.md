@@ -43,7 +43,8 @@ Designed from the ground up with a **shared root `.env` configuration**, **bidir
   - Frontend Vite dev proxy routes `/api` requests dynamically to `BACKEND_PORT`.
   - Express backend CORS whitelist dynamically authorizes requests from `FRONTEND_PORT`.
 - **Optional Docker Compose Setup:** Launch the entire stack (MySQL 8, Express API, and Nginx Vue SPA) or just the MySQL database service with a single command.
-- **Interactive Full-Stack Demo:** Includes a pre-built user CRUD component (`UserManager.vue`) demonstrating live API calls, real-time connectivity diagnostics, validation, and database persistence.
+- **Open Day Registration:** Visitors can create accounts, browse open lessons, reserve available places, and manage their personal schedules. Admins can manage lessons, teachers, subjects, and rooms.
+- **Protected Admin Accounts:** Admin access is provisioned from environment variables; visitor registration cannot grant administrative privileges.
 
 ---
 
@@ -66,14 +67,20 @@ vue-tailwindcss-with-drizzle-express-api/
 │   ├── package.json          # Backend dependencies & scripts
 │   ├── drizzle/              # Generated SQL migrations & meta snapshots
 │   │   ├── 0000_military_jimmy_woo.sql
+│   │   ├── 0001_familiar_whizzer.sql
 │   │   └── meta/
 │   └── src/
 │       ├── index.js          # Express server entry point, CORS & health checks
 │       ├── db/
 │       │   ├── db.js         # MySQL2 pool & Drizzle ORM client initialization
-│       │   └── schema.js     # Drizzle schema definitions (e.g. users table)
-│       └── routes/
-│           └── users.js      # Full CRUD REST API endpoints for users
+│       │   └── schema.js     # Users, sessions, lesson and registration tables
+│       ├── middleware/
+│       │   └── auth.js       # Session authentication and admin authorization
+│       ├── routes/
+│       │   ├── auth.js       # Visitor registration, login, and logout
+│       │   ├── lessons.js    # Lesson browsing and visitor registrations
+│       │   └── admin.js      # Admin CRUD for lessons and reference data
+│       └── seed-admin.js     # Creates the initial admin account
 └── frontend/                 # Vue 3 + Tailwind CSS v4 Single Page App
     ├── .dockerignore         # Frontend Docker ignore rules
     ├── Dockerfile            # Multi-stage production container (Node build -> Nginx Alpine)
@@ -85,11 +92,13 @@ vue-tailwindcss-with-drizzle-express-api/
     │   └── favicon.svg       # Application logo / favicon
     └── src/
         ├── main.js           # Vue application entry point
-        ├── App.vue           # Main application root layout & feature highlights
+        ├── App.vue           # Login and authenticated application shell
+        ├── api.js            # Shared API client
         ├── style.css         # Tailwind CSS v4 entry point (@import "tailwindcss";)
         └── components/
-            ├── HelloWorld.vue    # Full-stack hero component with reactive counter
-            └── UserManager.vue   # Live full-stack CRUD demo & port diagnostic UI
+            ├── AuthPanel.vue          # Visitor login and registration
+            ├── VisitorDashboard.vue   # Lesson browsing and personal schedule
+            └── AdminDashboard.vue     # Admin resource management
 ```
 
 ---
@@ -103,7 +112,7 @@ Both the frontend and backend read from a **single root `.env` file**. You only 
 1. **Frontend Accepts Backend Port (`BACKEND_PORT`):**
    - In `frontend/vite.config.js`, Vite loads `BACKEND_PORT` (default: `3000`) from the root `.env`.
    - Vite configures its internal dev proxy so that any request sent to `/api/*` on the frontend dev server is forwarded directly to `http://localhost:${BACKEND_PORT}`.
-   - Frontend components can call relative URLs (e.g. `fetch('/api/users')`) or use `import.meta.env.VITE_API_URL`.
+   - Frontend components call the relative `/api` endpoints through the shared API client.
 
 2. **Backend Accepts Frontend Port (`FRONTEND_PORT`):**
    - In `backend/src/index.js`, Express loads `FRONTEND_PORT` (default: `5173`) from the root `.env`.
@@ -118,6 +127,7 @@ Changing `BACKEND_PORT=4000` and `FRONTEND_PORT=8080` in `.env` automatically al
 | `PROJECT_NAME` | `fullstack` | Prefix for Docker containers (`<PROJECT_NAME>-backend`, etc.), compose project, and networks |
 | `BACKEND_PORT` / `PORT` | `3000` | Port where the Express API server listens |
 | `FRONTEND_PORT` | `5173` | Port where Vite dev server runs or host port for frontend container |
+| `COOKIE_SECURE` | `false` | Set to `true` when the app is served over HTTPS |
 | `CORS_ORIGIN` | `http://localhost:5173` | Allowed CORS origin for backend requests |
 | `VITE_API_URL` | `http://localhost:3000` | Backend API URL injected into frontend client |
 | `DB_HOST` | `localhost` | MySQL host (`localhost` for local dev, `mysql` in Docker network) |
@@ -125,6 +135,9 @@ Changing `BACKEND_PORT=4000` and `FRONTEND_PORT=8080` in `.env` automatically al
 | `DB_USER` | `root` | MySQL database user |
 | `DB_PASSWORD` | `password` | MySQL database password |
 | `DB_NAME` | `express_drizzle_db` | MySQL database name |
+| `ADMIN_NAME` | `Iskolai admin` | Name for the initial administrator account |
+| `ADMIN_EMAIL` | Not set | Email used by the initial administrator account |
+| `ADMIN_PASSWORD` | Not set | Initial administrator password (at least 12 characters) |
 | `DATABASE_URL` | `mysql://root:password@localhost:3306/express_drizzle_db` | Full connection URI used by Drizzle ORM and Drizzle Kit |
 
 ---
@@ -169,15 +182,29 @@ npm run docker:db
 
 *(This runs `docker compose up -d mysql` using the credentials in your `.env`.)*
 
-#### 4. Push Database Schema (Drizzle ORM)
+#### 4. Apply Database Migrations
 
-Synchronize the database schema to your MySQL instance:
+Create the tables and relationships in the configured MySQL database:
 
 ```bash
-npm run db:push
+npm run db:migrate
 ```
 
-#### 5. Start Frontend and Backend
+#### 5. Create the Initial Administrator
+
+Set `ADMIN_NAME`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` (at least 12
+characters) in `.env`, then create the administrator account:
+
+```bash
+npm run db:seed-admin
+```
+
+The command only creates a new administrator; it does not reset an existing
+account's password. Visitor accounts are created through the registration page.
+For an HTTPS deployment, set `COOKIE_SECURE=true`; keep it `false` when serving
+the app over local HTTP.
+
+#### 6. Start Frontend and Backend
 
 - **Option A: One-Command Full Stack with Docker**
   To run the entire application (MySQL, Express API, and Vue SPA) with a single command:
@@ -199,7 +226,10 @@ npm run db:push
 Open your browser to:
 - **Frontend App:** [http://localhost:5173](http://localhost:5173)
 - **Backend API Health Check:** [http://localhost:3000/api/health](http://localhost:3000/api/health)
-- **Backend Users Endpoint:** [http://localhost:3000/api/users](http://localhost:3000/api/users)
+
+Sign in with the administrator account to manage teachers, subjects, rooms, and
+lessons. Visitors can register for an account, browse available lessons, reserve
+a free place, and cancel a reservation from their personal schedule.
 
 ---
 
@@ -222,7 +252,10 @@ All database schema definitions reside in [`backend/src/db/schema.js`](backend/s
   ```
 
 - **Apply Migrations:**
-  Execute pending SQL migrations against your database:
+  Execute pending SQL migrations against your database. If the schema already
+  exists without Drizzle history, the migration command verifies the existing
+  tables before recording the matching migration baseline; it refuses to
+  guess when the schema is partial or does not match:
   ```bash
   npm run db:migrate
   ```
@@ -235,39 +268,29 @@ All database schema definitions reside in [`backend/src/db/schema.js`](backend/s
 
 ---
 
-## 🌐 REST API Reference
+## 🌐 Open Day Registration API
 
-The Express backend exposes the following REST endpoints:
+The database contains users, sessions, teachers, subjects, rooms, lessons, and
+registrations. Registration records connect visitors to lessons. Deleting a
+lesson cascades to its registrations; teachers, subjects, and rooms cannot be
+deleted while an existing lesson uses them.
 
-### Endpoints
-
-| Method | Endpoint | Description | Request Body Example |
+| Method | Endpoint | Access | Description |
 |---|---|---|---|
-| `GET` | `/api/health` | Health diagnostic check (uptime, ports, timestamp) | None |
-| `GET` | `/api/users` | Retrieve all users | None |
-| `GET` | `/api/users/:id` | Retrieve a single user by ID | None |
-| `POST` | `/api/users` | Create a new user | `{"name": "Alice", "email": "alice@example.com"}` |
-| `PUT` | `/api/users/:id` | Update an existing user | `{"name": "Alice Cooper", "email": "alice.cooper@example.com"}` |
-| `DELETE`| `/api/users/:id` | Delete a user by ID | None |
+| `GET` | `/api/health` | Public | Backend health check |
+| `POST` | `/api/auth/register` | Public | Create a visitor account and sign in |
+| `POST` | `/api/auth/login` | Public | Sign in |
+| `GET` | `/api/auth/me` | Signed in | Read the current account |
+| `POST` | `/api/auth/logout` | Public | End the current session |
+| `GET` | `/api/lessons` | Signed in | Browse lessons, capacity, and current reservations |
+| `POST` / `DELETE` | `/api/lessons/:id/register` | Visitor | Book or cancel a place |
+| `GET` | `/api/lessons/mine` | Signed in | Read the visitor's personal schedule |
+| `GET`, `POST`, `PUT`, `DELETE` | `/api/admin/lessons` | Admin | Manage lessons |
+| `GET`, `POST`, `PUT`, `DELETE` | `/api/admin/teachers`, `/subjects`, `/rooms` | Admin | Manage lesson references |
 
-### Example API Requests
-
-#### Check API Health
-```bash
-curl http://localhost:3000/api/health
-```
-
-#### Create a User
-```bash
-curl -X POST http://localhost:3000/api/users \
-  -H "Content-Type: application/json" \
-  -d '{"name": "John Doe", "email": "john@example.com"}'
-```
-
-#### Fetch All Users
-```bash
-curl http://localhost:3000/api/users
-```
+Sessions use an HTTP-only cookie. Visitors cannot create admin accounts through
+the public registration form. The API enforces the lesson capacity and rejects
+overlapping lessons in the same room.
 
 ---
 
@@ -278,11 +301,10 @@ curl http://localhost:3000/api/users
   ```css
   @import "tailwindcss";
   ```
-- **Live CRUD Demo (`frontend/src/components/UserManager.vue`):**
-  - Performs health check checks on mount.
-  - Automatically fetches existing users from `/api/users`.
-  - Supports creating, editing, and deleting users with real-time UI updates.
-  - Displays the active port pairing and error diagnostic messages if MySQL is offline.
+- **Visitor and Admin Dashboards:**
+  - Visitors can browse lessons, check remaining capacity, reserve or cancel a place, and review their schedules.
+  - Admins can create, edit, and delete lessons, teachers, subjects, and rooms.
+  - The backend rejects room-time conflicts and prevents bookings beyond lesson capacity.
 
 ---
 
@@ -554,4 +576,3 @@ For local development outside Docker, run each service in its own terminal tab f
 ## 📄 License
 
 This template is open-source and released under the [ISC License](LICENSE). Customize and adapt it freely for your personal and commercial projects!
-

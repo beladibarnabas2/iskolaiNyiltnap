@@ -20,6 +20,7 @@
     "db:push": "npm run db:push --workspace=backend",
     "db:studio": "npm run db:studio --workspace=backend",
     "db:check": "npm run db:check --workspace=backend",
+    "db:seed-admin": "npm run seed:admin --workspace=backend",
     "docker:up": "docker compose up -d --build",
     "docker:down": "docker compose down",
     "docker:stop": "docker compose stop",

@@ -9,6 +9,7 @@ RUN npm install
 # Copy application files
 COPY drizzle.config.js ./
 COPY drizzle/ ./drizzle/
+COPY scripts/ ./scripts/
 COPY src/ ./src/
 
 # Build arguments from .env
@@ -19,4 +20,3 @@ EXPOSE ${BACKEND_PORT}
 
 # Start Express server
 CMD ["npm", "start"]
-

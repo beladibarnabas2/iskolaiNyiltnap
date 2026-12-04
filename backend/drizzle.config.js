@@ -12,8 +12,12 @@ const defaultHost =
 const dbHost = process.env.DB_HOST || defaultHost;
 const dbPort = process.env.DB_PORT || 3306;
 const dbUser = process.env.DB_USER || "root";
-const dbPass = process.env.DB_PASSWORD || "password";
+const dbPass = process.env.DB_PASSWORD || "";
+<<<<<<< HEAD
+const dbName = process.env.DB_NAME || "csicska";
+=======
 const dbName = process.env.DB_NAME || "express_drizzle_db";
+>>>>>>> 10ac9e010a866528498f6f9842d7a9ed68644278
 
 const dbUrl =
   process.env.DATABASE_URL ||

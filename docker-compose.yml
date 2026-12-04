@@ -5,10 +5,10 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
-      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-password}
+      MYSQL_DATABASE: ${DB_NAME:-csicska}
     ports:
-      - "${DB_PORT}:3306"
+      - "${DB_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -43,6 +43,9 @@ services:
       PROJECT_NAME: ${PROJECT_NAME:-fullstack}
       DB_HOST: ${PROJECT_NAME:-fullstack}-mysql
       DB_PORT: 3306
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-password}
+      DB_NAME: ${DB_NAME:-csicska}
     ports:
       - "${BACKEND_PORT}:${BACKEND_PORT}"
     networks:

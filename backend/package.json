@@ -7,10 +7,11 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "node scripts/migrate.js",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "db:check": "drizzle-kit check"
+    "db:check": "drizzle-kit check",
+    "seed:admin": "node src/seed-admin.js"
   },
   "keywords": [
     "express",
@@ -33,4 +34,3 @@
     "nodemon": "^3.1.14"
   }
 }
-
