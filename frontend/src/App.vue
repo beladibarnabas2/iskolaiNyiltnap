@@ -62,11 +62,11 @@ export default {
     <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
       <div class="mx-auto flex min-h-20 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <button type="button" class="group flex items-center gap-3 text-left" @click="page = isAdmin ? 'admin' : 'schedule'">
-          <span class="flex size-11 items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-lg shadow-emerald-700/20 transition group-hover:-translate-y-0.5">
-            <GraduationCap :size="23" stroke-width="2" />
+          <span class="flex size-11 items-center justify-center rounded-2xl bg-blue-500 text-white shadow-lg shadow-blue-700/20 transition">
+            <GraduationCap :size="25" stroke-width="2" />
           </span>
           <span>
-            <span class="block text-base font-extrabold tracking-tight text-slate-950">Nyílt nap</span>
+            <span class="block text-base font-bold tracking-tight text-slate-800">Iskolai nyílt nap</span>
             <span class="block text-xs font-medium text-slate-500">Óralátogatás és regisztráció</span>
           </span>
         </button>
