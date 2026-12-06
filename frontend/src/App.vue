@@ -75,7 +75,7 @@ export default {
           <button
             type="button"
             class="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition"
-            :class="page === (isAdmin ? 'admin' : 'schedule') ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-100'"
+            :class="page === (isAdmin ? 'admin' : 'schedule') ? 'bg-blue-50 text-blue-800' : 'text-slate-600 hover:bg-slate-100'"
             @click="page = isAdmin ? 'admin' : 'schedule'"
           >
             <LayoutDashboard v-if="isAdmin" :size="17" />
