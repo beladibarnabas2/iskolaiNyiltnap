@@ -85,11 +85,11 @@ export default {
 </script>
 
 <template>
-  <main class="mx-auto w-full max-w-7xl space-y-9 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-    <section class="relative overflow-hidden rounded-[2rem] bg-slate-950 px-6 py-8 text-white shadow-xl shadow-slate-300/30 sm:px-9 sm:py-10">
-      <div class="absolute -right-20 -top-24 size-72 rounded-full bg-emerald-500/20 blur-3xl"></div>
-      <div class="absolute bottom-0 right-1/3 size-40 rounded-full bg-teal-400/10 blur-2xl"></div>
-      <p class="relative text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">A te nyílt napod</p>
+  <main class="mx-auto w-full max-w-7xl space-y-9 px-4 py-8 sm:px-6 lg:px-8 lg:py-10 bg-stone-100">
+    <section class="relative flex flex-col justify-center overflow-hidden rounded-[2rem] bg-slate-950 px-6 py-8 text-white shadow-xl shadow-slate-300/30 sm:px-9 sm:py-10">
+      <div class="absolute -right-20 -top-24 size-72 rounded-full bg-blue-500/20 blur-3xl"></div>
+      <div class="absolute bottom-0 right-1/3 size-40 rounded-full bg-sky-400/10 blur-2xl"></div>
+      <p class="relative text-xs font-bold uppercase tracking-[0.2em] text-blue-500">A te nyílt napod</p>
       <div class="relative mt-3 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 class="text-3xl font-black tracking-tight sm:text-4xl">Állítsd össze a programodat</h1>
@@ -111,15 +111,15 @@ export default {
     </section>
 
     <div v-if="error" role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ error }}</div>
-    <div v-if="notice" role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ notice }}</div>
+    <div v-if="notice" role="status" class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">{{ notice }}</div>
 
     <section>
       <div class="mb-4 flex items-end justify-between gap-4">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Saját menetrend</p>
+          <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Saját menetrend</p>
           <h2 class="mt-1 text-2xl font-bold text-slate-950">Lefoglalt óráid</h2>
         </div>
-        <button type="button" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-600 shadow-sm transition hover:border-emerald-200 hover:text-emerald-800" @click="loadLessons">
+        <button type="button" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-600 shadow-sm transition hover:border-blue-200 hover:text-blue-800" @click="loadLessons">
           <RefreshCw :size="16" :class="{ 'animate-spin': loading }" /> Frissítés
         </button>
       </div>
@@ -128,9 +128,9 @@ export default {
         Még nincs lefoglalt órád. Válassz egyet a meghirdetett órák közül!
       </div>
       <div v-else class="grid gap-3 sm:grid-cols-2">
-        <article v-for="lesson in myLessons" :key="lesson.id" class="flex flex-col justify-between gap-4 rounded-2xl border border-emerald-200 bg-gradient-to-br from-white to-emerald-50/70 p-5 shadow-sm sm:flex-row sm:items-center">
+        <article v-for="lesson in myLessons" :key="lesson.id" class="flex flex-col justify-between gap-4 rounded-2xl border border-blue-200 bg-gradient-to-br from-white to-blue-50/70 p-5 shadow-sm sm:flex-row sm:items-center">
           <div>
-            <p class="flex items-center gap-2 font-bold text-slate-950"><TicketCheck :size="18" class="text-emerald-600" />{{ lesson.subjectName }}</p>
+            <p class="flex items-center gap-2 font-bold text-slate-950"><TicketCheck :size="18" class="text-blue-600" />{{ lesson.subjectName }}</p>
             <p class="mt-2 flex items-center gap-2 text-sm text-slate-600"><Clock3 :size="15" />{{ formatDate(lesson.startAt) }}</p>
             <p class="mt-1 flex items-center gap-2 text-sm text-slate-600"><UserRound :size="15" />{{ lesson.teacherName }} <span class="text-slate-300">·</span> <MapPin :size="15" />{{ lesson.roomName }} terem</p>
           </div>
@@ -143,18 +143,18 @@ export default {
 
     <section>
       <div class="mb-4">
-        <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Felfedezés</p>
-        <h2 class="mt-1 text-2xl font-bold text-slate-950">Meghirdetett órák</h2>
+        <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">Felfedezés</p>
+        <h2 class="mt-1 text-2xl font-bold text-slate-800">Meghirdetett órák</h2>
       </div>
       <div v-if="!loading && !lessons.length" class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
         <p class="font-semibold text-slate-800">Még nincsenek meghirdetett órák.</p>
         <p class="mt-1 text-sm text-slate-500">Nézz vissza később, amikor az iskola közzétette a programot.</p>
       </div>
-      <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <article v-for="lesson in availableLessons" :key="lesson.id" class="group flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl hover:shadow-slate-200/60">
+      <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-2">
+        <article v-for="lesson in availableLessons" :key="lesson.id" class="group flex flex-col rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-200/60">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <span class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700"><CalendarDays :size="14" />Nyílt tanóra</span>
+              <span class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700"><CalendarDays :size="14" />Nyílt tanóra</span>
               <h3 class="mt-2 text-lg font-bold text-slate-950">{{ lesson.subjectName }}</h3>
             </div>
             <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">#{{ lesson.id }}</span>
@@ -167,11 +167,11 @@ export default {
               {{ formatConflict(lesson) }}
             </p>
           </div>
-          <div class="mt-5 flex items-center justify-between gap-2 border-t border-slate-100 pt-4">
+          <div class="mt-5 flex items-center justify-between gap-2 border-t border-slate-300 pt-4">
             <p class="max-w-[11rem] text-xs font-medium" :class="lesson.conflictSubject || lesson.registeredCount >= lesson.capacity ? 'text-rose-600' : 'text-slate-500'" :title="formatConflict(lesson)">
               {{ lesson.conflictSubject ? 'Időpontütközés' : lesson.registeredCount >= lesson.capacity ? 'Betelt' : `${lesson.capacity - lesson.registeredCount} szabad hely` }}
             </p>
-            <button type="button" :disabled="lesson.conflictSubject || lesson.registeredCount >= lesson.capacity || busyLessonId === lesson.id" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-300" :title="formatConflict(lesson)" @click="register(lesson)">
+            <button type="button" :disabled="lesson.conflictSubject || lesson.registeredCount >= lesson.capacity || busyLessonId === lesson.id" class="rounded-xl bg-blue-400 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-slate-300" :title="formatConflict(lesson)" @click="register(lesson)">
               {{ busyLessonId === lesson.id ? 'Mentés…' : lesson.conflictSubject ? 'Ütközik' : lesson.registeredCount >= lesson.capacity ? 'Betelt' : 'Jelentkezem' }}
             </button>
           </div>
